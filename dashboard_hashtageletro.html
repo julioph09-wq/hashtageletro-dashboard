@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>HashtagEletro — Painel de Vendas</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg: #0C0D10;
+  --bg2: #13151A;
+  --bg3: #1A1D24;
+  --border: rgba(255,255,255,0.07);
+  --text: #F0F0F0;
+  --muted: #7A7F8E;
+  --accent: #6C63FF;
+  --accent2: #00D4AA;
+  --accent3: #FF6B6B;
+  --accent4: #FFB347;
+  --accent5: #4ECDC4;
+  --font-display: 'DM Serif Display', serif;
+  --font-body: 'DM Sans', sans-serif;
+  --font-mono: 'DM Mono', monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:var(--font-body);min-height:100vh;overflow-x:hidden}
+.noise{position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");pointer-events:none;z-index:0;opacity:.4}
+.wrap{position:relative;z-index:1;max-width:1200px;margin:0 auto;padding:2rem 1.5rem}
+
+/* HEADER */
+.hdr{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:2.5rem;padding-bottom:1.5rem;border-bottom:1px solid var(--border)}
+.hdr-brand{display:flex;align-items:center;gap:12px}
+.logo-mark{width:40px;height:40px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px}
+.brand-name{font-family:var(--font-display);font-size:22px;color:var(--text);letter-spacing:-0.5px}
+.brand-sub{font-size:12px;color:var(--muted);margin-top:2px;font-family:var(--font-mono)}
+.hdr-right{display:flex;align-items:center;gap:12px}
+.badge-live{background:rgba(0,212,170,0.1);border:1px solid rgba(0,212,170,0.3);color:var(--accent2);font-size:11px;font-family:var(--font-mono);padding:4px 12px;border-radius:20px;display:flex;align-items:center;gap:6px}
+.badge-live::before{content:'';width:6px;height:6px;background:var(--accent2);border-radius:50%;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.date-tag{font-size:12px;color:var(--muted);font-family:var(--font-mono)}
+
+/* KPI GRID */
+.kpi-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:1.5rem}
+.kpi{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:1.2rem 1.1rem;position:relative;overflow:hidden;transition:transform .2s,border-color .2s}
+.kpi:hover{transform:translateY(-2px);border-color:rgba(255,255,255,0.14)}
+.kpi::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,0.02),transparent);pointer-events:none}
+.kpi-icon{font-size:18px;margin-bottom:8px}
+.kpi-lbl{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+.kpi-val{font-family:var(--font-display);font-size:26px;color:var(--text);letter-spacing:-1px}
+.kpi-sub{font-size:10px;color:var(--muted);margin-top:4px;font-family:var(--font-mono)}
+.kpi-accent{position:absolute;bottom:0;left:0;right:0;height:2px}
+
+/* GRID LAYOUTS */
+.g2{display:grid;grid-template-columns:1.3fr 1fr;gap:12px;margin-bottom:1.2rem}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:1.2rem}
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:1.3rem}
+.card-title{font-size:13px;font-weight:500;color:var(--text);margin-bottom:1rem;display:flex;align-items:center;gap:8px}
+.card-title span{font-size:14px}
+
+/* BARS */
+.bar-row{display:flex;align-items:center;gap:8px;margin-bottom:9px}
+.bar-lbl{font-size:11px;color:var(--muted);width:70px;flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar-track{flex:1;background:rgba(255,255,255,0.05);border-radius:4px;height:20px;overflow:hidden;position:relative}
+.bar-fill{height:100%;border-radius:4px;display:flex;align-items:center;padding-left:8px;font-size:10px;font-weight:500;transition:width .8s cubic-bezier(.4,0,.2,1)}
+.bar-amt{font-size:11px;font-family:var(--font-mono);color:var(--muted);min-width:64px;text-align:right}
+
+/* RANK LIST */
+.rank-row{display:flex;align-items:center;padding:7px 0;border-bottom:1px solid var(--border);font-size:12px;gap:8px}
+.rank-row:last-child{border-bottom:none}
+.rank-n{font-family:var(--font-mono);font-size:11px;color:var(--muted);width:18px;flex-shrink:0}
+.rank-name{flex:1;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rank-val{font-family:var(--font-mono);font-size:11px;color:var(--accent2);white-space:nowrap}
+.tag{font-size:9px;padding:2px 6px;border-radius:20px;margin-left:4px;font-weight:500}
+
+/* DONUT */
+.donut-wrap{display:flex;align-items:center;gap:1.2rem}
+.legend{flex:1}
+.leg-item{display:flex;align-items:center;gap:6px;margin-bottom:7px;font-size:11px;color:var(--muted)}
+.leg-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.leg-pct{margin-left:auto;font-family:var(--font-mono);font-size:11px;color:var(--text)}
+
+/* PAÍSES */
+.pais-row{margin-bottom:7px}
+.pais-top-row{display:flex;justify-content:space-between;font-size:11px;margin-bottom:3px}
+.pais-name{color:var(--muted)}
+.pais-val{font-family:var(--font-mono);color:var(--text)}
+.pais-bar{height:3px;border-radius:2px;background:linear-gradient(90deg,var(--accent),var(--accent2));margin-bottom:0}
+
+/* TABS */
+.tab-btns{display:flex;gap:4px;margin-bottom:.8rem}
+.tab-btn{font-size:11px;padding:4px 10px;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--muted);cursor:pointer;font-family:var(--font-body);transition:all .15s}
+.tab-btn.active{background:rgba(108,99,255,0.15);border-color:rgba(108,99,255,0.4);color:var(--accent)}
+.tc{display:none}.tc.active{display:block}
+
+/* MARGEM CARD */
+.margem-item{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-size:12px}
+.margem-item:last-child{border-bottom:none}
+.margem-lbl{color:var(--muted)}
+.margem-val{font-family:var(--font-mono);font-weight:500}
+
+/* FOOTER */
+.footer{margin-top:2rem;padding-top:1rem;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--muted);font-family:var(--font-mono)}
+</style>
+</head>
+<body>
+<div class="noise"></div>
+<div class="wrap">
+
+  <div class="hdr">
+    <div class="hdr-brand">
+      <div class="logo-mark">⚡</div>
+      <div>
+        <div class="brand-name">HashtagEletro</div>
+        <div class="brand-sub">Painel de Vendas · Power BI via MCP</div>
+      </div>
+    </div>
+    <div class="hdr-right">
+      <span class="date-tag" id="dt"></span>
+      <span class="badge-live">Power BI Conectado</span>
+    </div>
+  </div>
+
+  <!-- KPIs -->
+  <div class="kpi-grid">
+    <div class="kpi">
+      <div class="kpi-icon">💰</div>
+      <div class="kpi-lbl">Receita Total</div>
+      <div class="kpi-val">R$ 1,52B</div>
+      <div class="kpi-sub">Todas as lojas · todos os períodos</div>
+      <div class="kpi-accent" style="background:linear-gradient(90deg,#6C63FF,#4ECDC4)"></div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-icon">🧾</div>
+      <div class="kpi-lbl">Transações</div>
+      <div class="kpi-val">56.046</div>
+      <div class="kpi-sub">Pedidos realizados</div>
+      <div class="kpi-accent" style="background:linear-gradient(90deg,#00D4AA,#4ECDC4)"></div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-icon">👥</div>
+      <div class="kpi-lbl">Clientes</div>
+      <div class="kpi-val">18.148</div>
+      <div class="kpi-sub">Cadastros ativos</div>
+      <div class="kpi-accent" style="background:linear-gradient(90deg,#FFB347,#FF6B6B)"></div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-icon">🏪</div>
+      <div class="kpi-lbl">Lojas</div>
+      <div class="kpi-val">306</div>
+      <div class="kpi-sub">Unidades ativas</div>
+      <div class="kpi-accent" style="background:linear-gradient(90deg,#FF6B6B,#FFB347)"></div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-icon">📦</div>
+      <div class="kpi-lbl">Produtos</div>
+      <div class="kpi-val">293</div>
+      <div class="kpi-sub">SKUs cadastrados</div>
+      <div class="kpi-accent" style="background:linear-gradient(90deg,#4ECDC4,#6C63FF)"></div>
+    </div>
+  </div>
+
+  <!-- Receita por Categoria + Top Lojas -->
+  <div class="g2">
+    <div class="card">
+      <div class="card-title"><span>📊</span> Receita por Categoria</div>
+      <div id="cat-bars"></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span>🏆</span> Top 5 Lojas por Receita</div>
+      <div id="lojas-rank"></div>
+    </div>
+  </div>
+
+  <!-- Top Produtos + Países + Mix -->
+  <div class="g3">
+    <div class="card">
+      <div class="card-title"><span>⭐</span> Top 5 Produtos</div>
+      <div id="prod-rank"></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span>🌍</span> Receita por País</div>
+      <div class="tab-btns">
+        <button class="tab-btn active" onclick="showTab('top',this)">Top 10</button>
+        <button class="tab-btn" onclick="showTab('all',this)">Todos (34)</button>
+      </div>
+      <div id="pais-top" class="tc active"></div>
+      <div id="pais-all" class="tc"></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span>🍩</span> Mix de Categorias</div>
+      <div class="donut-wrap">
+        <svg width="110" height="110" viewBox="0 0 110 110">
+          <circle cx="55" cy="55" r="40" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="18"/>
+          <circle cx="55" cy="55" r="40" fill="none" stroke="#6C63FF" stroke-width="18" stroke-dasharray="158 93" stroke-dashoffset="0" transform="rotate(-90 55 55)"/>
+          <circle cx="55" cy="55" r="40" fill="none" stroke="#00D4AA" stroke-width="18" stroke-dasharray="93 158" stroke-dashoffset="-158" transform="rotate(-90 55 55)"/>
+          <circle cx="55" cy="55" r="40" fill="none" stroke="#4ECDC4" stroke-width="18" stroke-dasharray="36 215" stroke-dashoffset="-251" transform="rotate(-90 55 55)"/>
+          <circle cx="55" cy="55" r="40" fill="none" stroke="#FFB347" stroke-width="18" stroke-dasharray="16 235" stroke-dashoffset="-287" transform="rotate(-90 55 55)"/>
+          <circle cx="55" cy="55" r="40" fill="none" stroke="#FF6B6B" stroke-width="18" stroke-dasharray="9 242" stroke-dashoffset="-303" transform="rotate(-90 55 55)"/>
+          <circle cx="55" cy="55" r="40" fill="none" stroke="#8B6EBC" stroke-width="18" stroke-dasharray="6 245" stroke-dashoffset="-312" transform="rotate(-90 55 55)"/>
+          <text x="55" y="52" text-anchor="middle" font-size="10" fill="#7A7F8E" font-family="DM Mono,monospace">7</text>
+          <text x="55" y="63" text-anchor="middle" font-size="9" fill="#7A7F8E" font-family="DM Mono,monospace">cat.</text>
+        </svg>
+        <div class="legend" id="legend"></div>
+      </div>
+      <div style="margin-top:1rem;border-top:1px solid rgba(255,255,255,0.07);padding-top:1rem">
+        <div class="card-title" style="margin-bottom:.6rem"><span>📐</span> Medidas Criadas</div>
+        <div class="margem-item"><span class="margem-lbl">Receita Total</span><span class="margem-val" style="color:#6C63FF">✓ DAX</span></div>
+        <div class="margem-item"><span class="margem-lbl">Custo Total</span><span class="margem-val" style="color:#6C63FF">✓ DAX</span></div>
+        <div class="margem-item"><span class="margem-lbl">Margem Bruta</span><span class="margem-val" style="color:#00D4AA">✓ DAX</span></div>
+        <div class="margem-item"><span class="margem-lbl">Margem %</span><span class="margem-val" style="color:#00D4AA">✓ DAX</span></div>
+        <div class="margem-item"><span class="margem-lbl">Ticket Médio</span><span class="margem-val" style="color:#FFB347">✓ DAX</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <span>HashtagEletro · Power BI Desktop · MCP Connected</span>
+    <span id="ft"></span>
+  </div>
+</div>
+
+<script>
+const now = new Date();
+const opts = {day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'};
+document.getElementById('dt').textContent = now.toLocaleDateString('pt-BR', opts);
+document.getElementById('ft').textContent = 'Gerado em ' + now.toLocaleDateString('pt-BR');
+
+const cats = [
+  {name:"Notebook", rev:746935674, color:"#6C63FF"},
+  {name:"Celular",  rev:442926100, color:"#00D4AA"},
+  {name:"Monitor",  rev:170562195, color:"#4ECDC4"},
+  {name:"Teclado",  rev:75881658,  color:"#FFB347"},
+  {name:"Mouse",    rev:42742579,  color:"#FF6B6B"},
+  {name:"Casaco",   rev:28866600,  color:"#8B6EBC"},
+  {name:"Camisa",   rev:14693250,  color:"#B05A8E"},
+];
+const lojas = [
+  {name:"Loja Catalog",              rev:105360504},
+  {name:"Loja N. America Online",    rev:85454457},
+  {name:"Loja Europe Online",        rev:82745452},
+  {name:"Loja Asia Online",          rev:81705434},
+  {name:"Loja N. America Reseller",  rev:67731144},
+];
+const prods = [
+  {name:"Notebook Asus ROG Zephyrus Duo 15", cat:"Notebook", rev:102185400, color:"#6C63FF"},
+  {name:"Dell Gamer G11-i1000 - Amarelo",    cat:"Notebook", rev:85663200,  color:"#6C63FF"},
+  {name:"Teclado sem fio V320 - Preto",       cat:"Teclado",  rev:64878000,  color:"#FFB347"},
+  {name:"Monitor de jogos Nano IPS 34''",     cat:"Monitor",  rev:54904305,  color:"#4ECDC4"},
+  {name:"Monitor Gamer 24'' FHD 75HZ",        cat:"Monitor",  rev:54797260,  color:"#4ECDC4"},
+];
+const paises = [
+  {name:"Estados Unidos", rev:894519769},{name:"China",rev:167426399},{name:"Alemanha",rev:106991671},
+  {name:"França",rev:81256537},{name:"Reino Unido",rev:38805972},{name:"Canadá",rev:35278953},
+  {name:"Japão",rev:35206852},{name:"Austrália",rev:16136299},{name:"Índia",rev:15401829},
+  {name:"Rússia",rev:13535811},{name:"Itália",rev:10561856},{name:"Paquistão",rev:9428826},
+  {name:"Síria",rev:9227218},{name:"Irã",rev:8764932},{name:"Turcomenistão",rev:8222480},
+  {name:"Armênia",rev:7549225},{name:"Tailândia",rev:7052092},{name:"Coreia do Sul",rev:5770459},
+  {name:"Quirguistão",rev:5051379},{name:"Butão",rev:4851796},{name:"Singapura",rev:4628406},
+  {name:"Indonésia",rev:4287895},{name:"Polônia",rev:4164014},{name:"Malta",rev:4102729},
+  {name:"Irlanda",rev:3392829},{name:"Dinamarca",rev:3305843},{name:"Romênia",rev:2893980},
+  {name:"Eslovênia",rev:2882973},{name:"Holanda",rev:2450153},{name:"Suíça",rev:2397332},
+  {name:"Portugal",rev:2356058},{name:"Espanha",rev:1784420},{name:"Grécia",rev:1680155},
+  {name:"Suécia",rev:1240914},
+];
+
+function fmt(v){
+  if(v>=1e9) return 'R$ '+(v/1e9).toFixed(2)+'B';
+  if(v>=1e6) return 'R$ '+(v/1e6).toFixed(1)+'M';
+  return 'R$ '+(v/1e3).toFixed(0)+'K';
+}
+
+// Categorias
+const maxC = cats[0].rev;
+const cb = document.getElementById('cat-bars');
+cats.forEach(c => {
+  const pct = Math.round(c.rev/maxC*100);
+  cb.innerHTML += `<div class="bar-row">
+    <div class="bar-lbl">${c.name}</div>
+    <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${c.color}30;color:${c.color}">${pct}%</div></div>
+    <div class="bar-amt">${fmt(c.rev)}</div>
+  </div>`;
+});
+
+// Lojas
+const lr = document.getElementById('lojas-rank');
+lojas.forEach((l,i) => {
+  lr.innerHTML += `<div class="rank-row"><span class="rank-n">${i+1}</span><span class="rank-name">${l.name}</span><span class="rank-val">${fmt(l.rev)}</span></div>`;
+});
+
+// Produtos
+const pr = document.getElementById('prod-rank');
+prods.forEach((p,i) => {
+  pr.innerHTML += `<div class="rank-row"><span class="rank-n">${i+1}</span><span class="rank-name" title="${p.name}">${p.name}</span><span class="rank-val">${fmt(p.rev)}<span class="tag" style="background:${p.color}20;color:${p.color}">${p.cat}</span></span></div>`;
+});
+
+// Países
+const maxP = paises[0].rev;
+function renderPaises(list, elId) {
+  const el = document.getElementById(elId);
+  el.innerHTML = '';
+  list.forEach(p => {
+    const pct = Math.round(p.rev/maxP*100);
+    el.innerHTML += `<div class="pais-row">
+      <div class="pais-top-row"><span class="pais-name">${p.name}</span><span class="pais-val">${fmt(p.rev)}</span></div>
+      <div class="pais-bar" style="width:${pct}%"></div>
+    </div>`;
+  });
+}
+renderPaises(paises.slice(0,10), 'pais-top');
+renderPaises(paises, 'pais-all');
+
+// Legenda donut
+const total = cats.reduce((s,c)=>s+c.rev, 0);
+const lg = document.getElementById('legend');
+cats.forEach(c => {
+  const pct = ((c.rev/total)*100).toFixed(1);
+  lg.innerHTML += `<div class="leg-item"><span class="leg-dot" style="background:${c.color}"></span>${c.name}<span class="leg-pct">${pct}%</span></div>`;
+});
+
+function showTab(tab, btn) {
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('pais-top').classList.toggle('active', tab==='top');
+  document.getElementById('pais-all').classList.toggle('active', tab==='all');
+}
+</script>
+</body>
+</html>
